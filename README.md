@@ -1,4 +1,4 @@
-# 📊 Steam Data Analyzer - Processador de Dados de Jogos
+# Steam Data Analyzer - Processador de Dados de Jogos
 
 [![Java](https://img.shields.io/badge/Java-17-blue.svg)](https://java.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
