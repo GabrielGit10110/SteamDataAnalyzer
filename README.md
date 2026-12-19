@@ -1,60 +1,115 @@
+```markdown
 # Steam Data Analyzer - Processador de Dados de Jogos
 
 [![Java](https://img.shields.io/badge/Java-17-blue.svg)](https://java.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Sistema Java para análise e processamento de dados da plataforma Steam, permitindo filtragem por período e geração de relatórios personalizados.
+Sistema Java para análise e processamento de dados da plataforma Steam, permitindo filtragem por período, média de jogadores e busca por nome, com menu interativo em console e geração de relatórios CSV.
 
 ## Descrição
 
-Aplicação que processa o dataset SteamCharts.csv (83k+ registros) para filtrar jogos por ano, mês e média de jogadores ativos, com opções de exibição em console e geração de arquivos CSV.
+Aplicação que processa o dataset `games.csv` (83k+ registros do SteamCharts) para filtrar jogos por ano, mês, média de jogadores ativos e nome, com opções de exibição em console e geração de arquivos CSV. A arquitetura segue o padrão **MVC** (Model-View-Controller), mantendo a lógica de decisão (imprimir vs. salvar) na **View**.
 
 ## Arquitetura do Sistema
 
 ```
 Steam Data Analyzer
-├── View (Principal)
-├── Controller (SteamController)
-└── Model (Data Processing)
+├── View        (Principal)          → menu interativo e decisões de saída
+├── Controller  (SteamController)    → filtros e persistência
+│               (FilesController)    → operações genéricas de arquivo
+└── Model       (Game)               → representação de um registro
 ```
 
 ## Estrutura do Projeto
 
 ```
-src/
-├── controller/
-│   └── SteamController.java    # Lógica de processamento
-└── view/
-    └── Principal.java          # Interface principal
+.
+├── bin/                              # classes compiladas
+├── data/
+│   ├── games.csv                     # dataset de entrada
+│   └── output/                       # arquivos CSV gerados
+├── src/
+│   ├── controller/
+│   │   ├── IFilesController.java     # interface de operações de arquivo
+│   │   ├── FilesController.java      # implementação (ler/criar/abrir)
+│   │   └── SteamController.java      # lógica de filtragem e saída
+│   ├── model/
+│   │   └── Game.java                 # modelo de um jogo
+│   └── view/
+│       └── Principal.java            # menu interativo
+├── README.md
+└── LICENSE
 ```
 
 ## Funcionalidades
 
-### **Filtragem e Exibição em Console**
-- Filtra jogos por ano, mês e média mínima de jogadores
-- Exibe resultados em formato tabular organizado
-- Formatação profissional com alinhamento
+### **Filtros disponíveis**
+- Por **ano + mês + média mínima**
+- Por **ano + mês**
+- Por **média mínima** (qualquer período)
+- Por **ano**
+- Por **mês**
+- Por **nome** (substring, case-insensitive)
+- **Top N** jogos por média (ordenado decrescente)
 
-### **Geração de Arquivos CSV**
-- Cria arquivos filtrados por período específico
-- Valida existência do diretório de destino
-- Formato padronizado: `nome do jogo;média de jogadores`
+### **Saída**
+- **Console**: tabela alinhada com nome, período e média
+- **CSV**: arquivo com separador `;`, cabeçalho e dados filtrados
+- A View pergunta ao usuário se deseja salvar após cada filtro
 
-### **Processamento Eficiente**
-- Manipulação de dataset com 83k+ registros
-- Leitura bufferizada para otimização de performance
-- Tratamento robusto de exceções
+### **Operações de arquivo (`FilesController`)**
+- Listar diretório (`readDir`)
+- Criar arquivo com conteúdo digitado via `JOptionPane` (`createFile`)
+- Ler arquivo (`readFile`)
+- Abrir arquivo no sistema operacional (`openFile`)
+
+### **Processamento eficiente**
+- Dataset carregado uma única vez em memória (`loadGames`)
+- Filtros implementados com `Stream` + `Predicate`
+- Leitura bufferizada (`BufferedReader`) e `try-with-resources`
 
 ## Implementação
 
-### **Classe SteamController**
+### **Model — `Game`**
+```java
+public class Game {
+    private String name;
+    private String year;
+    private String month;
+    private double avgPlayers;
+    // getters + toString formatado
+}
+```
+
+### **Controller — `SteamController`**
 ```java
 public class SteamController {
-    // Métodos principais:
-    public void readGames(String year, String month, double mean)
-    public void createCSV(String year, String month, String path, String name, String extension)
-    private String readYearMonth(String year, String month)
-    private void printLogic(String[] game, String year, String month, double mean)
+    // Carregamento
+    public List<Game> loadGames() throws IOException;
+
+    // Filtros (retornam List<Game>)
+    public List<Game> filterByYearMonthAndMean(String year, String month, double mean) throws IOException;
+    public List<Game> filterByYearMonth(String year, String month) throws IOException;
+    public List<Game> filterByMean(double mean) throws IOException;
+    public List<Game> filterByYear(String year) throws IOException;
+    public List<Game> filterByMonth(String month) throws IOException;
+    public List<Game> filterByNameContains(String term) throws IOException;
+    public List<Game> topNByMean(int n) throws IOException;
+    public List<Game> filter(Predicate<Game> predicate) throws IOException;
+
+    // Saída
+    public void printGames(List<Game> games);
+    public void saveGames(List<Game> games, String outPath, String outName, String outExt) throws IOException;
+}
+```
+
+### **Controller — `FilesController`**
+```java
+public class FilesController implements IFilesController {
+    public void readDir(String path) throws IOException;
+    public void createFile(String path, String name, String extension) throws IOException;
+    public void readFile(String path, String name, String extension) throws IOException;
+    public void openFile(String path, String name, String extension) throws IOException;
 }
 ```
 
@@ -62,7 +117,7 @@ public class SteamController {
 
 ### **Compilação**
 ```bash
-javac -d bin src/controller/*.java src/view/*.java
+javac -d bin src/model/*.java src/controller/*.java src/view/*.java
 ```
 
 ### **Execução**
@@ -70,80 +125,97 @@ javac -d bin src/controller/*.java src/view/*.java
 java -cp bin view.Principal
 ```
 
-## Exemplo de Saída
-
-### **Console:**
+### **Dataset**
+O arquivo `data/games.csv` deve seguir o formato do SteamCharts:
 ```
-=========================================================================
-NOME_JOGO                                      MEDIA_JOGADORES_ATIVOS
-=========================================================================
-Counter-Strike: Global Offensive              85642.85
-Dota 2                                        73421.92
-PUBG: BATTLEGROUNDS                           15234.67
+gamename,year,month,avg,gain,peak,avg_peak_perc
+Counter-Strike: Global Offensive,2017,January,85642.85,1234.56,90000.00,95.16
+Dota 2,2017,January,73421.92,...
 ```
 
-### **Arquivo CSV Gerado:**
+Fonte recomendada: [TidyTuesday 2021-03-16](https://github.com/rfordatascience/tidytuesday/tree/master/data/2021/2021-03-16) (`games.csv`).
+
+## Exemplo de Uso
+
+### **Menu interativo**
+```
+==========================================
+        STEAM ANALYTICS - MENU
+==========================================
+1 - Filtrar por ano + mês + média mínima
+2 - Filtrar por ano + mês
+3 - Filtrar por média mínima
+4 - Filtrar por ano
+5 - Filtrar por mês
+6 - Buscar por nome (substring)
+7 - Top N jogos por média
+0 - Sair
+==========================================
+Escolha uma opção: 1
+Ano (ex: 2017): 2017
+Mês (ex: January): January
+Média mínima (ex: 7000.0): 7000
+```
+
+### **Saída no console**
+```
+=========================================================================
+NOME_JOGO                                          PERIODO    MEDIA
+=========================================================================
+Counter-Strike: Global Offensive                   January/2017  85,642.85
+Dota 2                                             January/2017  73,421.92
+PUBG: BATTLEGROUNDS                                January/2017  15,234.67
+Total: 3 jogo(s)
+=========================================================================
+Deseja salvar em CSV? (s/n): s
+Nome do arquivo (Enter para 'filtro_2017_January'):
+Arquivo salvo em: data/output/filtro_2017_January.csv (3 registros)
+```
+
+### **CSV gerado**
 ```csv
-NOME DO JOGO;MEDIA DE JOGADORES ATIVOS
-Counter-Strike: Global Offensive;85642.85
-Dota 2;73421.92
-PUBG: BATTLEGROUNDS;15234.67
+NOME DO JOGO;ANO;MES;MEDIA DE JOGADORES ATIVOS
+Counter-Strike: Global Offensive;2017;January;85642.85
+Dota 2;2017;January;73421.92
+PUBG: BATTLEGROUNDS;2017;January;15234.67
 ```
-
-## Características Técnicas
-
-- **Processamento de Grande Volume**: 83k+ registros eficientemente
-- **Filtros Múltiplos**: Ano, mês e média mínima
-- **Geração de Arquivos**: CSV com dados filtrados
-- **Validação Robusta**: Diretórios e arquivos
-- **Formatação Profissional**: Saída alinhada e organizada
 
 ## Casos de Uso
 
-### **Análise de Popularidade**
+### **Análise de popularidade**
 ```java
-// Jogos com média > 7000 em Janeiro/2017
-steamReading.readGames("2017", "January", 7000.0);
+List<Game> result = ctrl.filterByYearMonthAndMean("2017", "January", 7000.0);
 ```
 
-### **Exportação de Dados**
+### **Exportação de dados**
 ```java
-// Gera CSV com jogos de Março/2018
-steamReading.createCSV("2018", "March", "/output/", "relatorio", ".csv");
+ctrl.saveGames(result, "data/output/", "relatorio_2017_01", ".csv");
 ```
 
 ### **Business Intelligence**
 - Identificação de tendências sazonais
 - Análise de performance de jogos
+- Ranking Top N por média de jogadores
 - Geração de relatórios para publishers
 
 ## Tecnologias Utilizadas
 
-- **Java SE**
-- **Manipulação de Arquivos CSV**
-- **Streams e Bufferização**
-- **Formatação de Saída**
-- **Gerenciamento de Diretórios**
+- **Java SE 17** (Streams, lambdas, `Predicate`, `try-with-resources`)
+- **Manipulação de arquivos CSV** (`BufferedReader`, `PrintWriter`)
+- **Swing** (`JOptionPane` no `FilesController`)
+- **AWT Desktop** (abrir arquivos no SO)
+- **Arquitetura MVC**
 
 ## Fluxo de Processamento
 
-1. **Leitura do Dataset** → SteamCharts.csv
-2. **Aplicação de Filtros** → Ano, Mês, Média
-3. **Saída** → Console ou Arquivo CSV
-4. **Validação** → Diretórios e permissões
+1. **Menu** → usuário escolhe filtro
+2. **Controller** → carrega `games.csv` e aplica `Predicate`
+3. **View** → exibe resultado e pergunta se deseja salvar
+4. **Controller** → grava CSV em `data/output/`
+5. **Validação** → diretórios e arquivos
 
 ## Autor
 
 **Gabriel** - [GabrielGit10110](https://github.com/GabrielGit10110)
 
-## Licença
-
-Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICENSE) para detalhes.
-
----
-
-<div align="center">
-
-**Transformando dados da Steam em insights acionáveis!** 
-
-</div>
+```
