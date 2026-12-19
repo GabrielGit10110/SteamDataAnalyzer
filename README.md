@@ -5,20 +5,20 @@
 
 Sistema Java para análise e processamento de dados da plataforma Steam, permitindo filtragem por período e geração de relatórios personalizados.
 
-## 📋 Descrição
+## Descrição
 
 Aplicação que processa o dataset SteamCharts.csv (83k+ registros) para filtrar jogos por ano, mês e média de jogadores ativos, com opções de exibição em console e geração de arquivos CSV.
 
-## 🏗️ Arquitetura do Sistema
+## Arquitetura do Sistema
 
 ```
-📦 Steam Data Analyzer
-├── 🎨 View (Principal)
-├── ⚙️ Controller (SteamController)
-└── 📁 Model (Data Processing)
+Steam Data Analyzer
+├── View (Principal)
+├── Controller (SteamController)
+└── Model (Data Processing)
 ```
 
-## 📁 Estrutura do Projeto
+## Estrutura do Projeto
 
 ```
 src/
@@ -28,24 +28,24 @@ src/
     └── Principal.java          # Interface principal
 ```
 
-## 🎯 Funcionalidades
+## Funcionalidades
 
-### ✅ **Filtragem e Exibição em Console**
+### **Filtragem e Exibição em Console**
 - Filtra jogos por ano, mês e média mínima de jogadores
 - Exibe resultados em formato tabular organizado
 - Formatação profissional com alinhamento
 
-### ✅ **Geração de Arquivos CSV**
+### **Geração de Arquivos CSV**
 - Cria arquivos filtrados por período específico
 - Valida existência do diretório de destino
 - Formato padronizado: `nome do jogo;média de jogadores`
 
-### ✅ **Processamento Eficiente**
+### **Processamento Eficiente**
 - Manipulação de dataset com 83k+ registros
 - Leitura bufferizada para otimização de performance
 - Tratamento robusto de exceções
 
-## 🔧 Implementação
+## Implementação
 
 ### **Classe SteamController**
 ```java
@@ -58,7 +58,7 @@ public class SteamController {
 }
 ```
 
-## 🚀 Como Executar
+## Como Executar
 
 ### **Compilação**
 ```bash
@@ -70,7 +70,7 @@ javac -d bin src/controller/*.java src/view/*.java
 java -cp bin view.Principal
 ```
 
-## 📊 Exemplo de Saída
+## Exemplo de Saída
 
 ### **Console:**
 ```
@@ -90,15 +90,15 @@ Dota 2;73421.92
 PUBG: BATTLEGROUNDS;15234.67
 ```
 
-## ⚙️ Características Técnicas
+## Características Técnicas
 
-- **📈 Processamento de Grande Volume**: 83k+ registros eficientemente
-- **🎯 Filtros Múltiplos**: Ano, mês e média mínima
-- **💾 Geração de Arquivos**: CSV com dados filtrados
-- **🛡️ Validação Robusta**: Diretórios e arquivos
-- **📐 Formatação Profissional**: Saída alinhada e organizada
+- **Processamento de Grande Volume**: 83k+ registros eficientemente
+- **Filtros Múltiplos**: Ano, mês e média mínima
+- **Geração de Arquivos**: CSV com dados filtrados
+- **Validação Robusta**: Diretórios e arquivos
+- **Formatação Profissional**: Saída alinhada e organizada
 
-## 💡 Casos de Uso
+## Casos de Uso
 
 ### **Análise de Popularidade**
 ```java
@@ -117,7 +117,7 @@ steamReading.createCSV("2018", "March", "/output/", "relatorio", ".csv");
 - Análise de performance de jogos
 - Geração de relatórios para publishers
 
-## 🎯 Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
 - **Java SE**
 - **Manipulação de Arquivos CSV**
@@ -125,18 +125,18 @@ steamReading.createCSV("2018", "March", "/output/", "relatorio", ".csv");
 - **Formatação de Saída**
 - **Gerenciamento de Diretórios**
 
-## 🔄 Fluxo de Processamento
+## Fluxo de Processamento
 
 1. **Leitura do Dataset** → SteamCharts.csv
 2. **Aplicação de Filtros** → Ano, Mês, Média
 3. **Saída** → Console ou Arquivo CSV
 4. **Validação** → Diretórios e permissões
 
-## 👨‍💻 Autor
+## Autor
 
 **Gabriel** - [GabrielGit10110](https://github.com/GabrielGit10110)
 
-## 📝 Licença
+## Licença
 
 Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICENSE) para detalhes.
 
@@ -144,6 +144,6 @@ Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICE
 
 <div align="center">
 
-**Transformando dados da Steam em insights acionáveis!** 🎮📈
+**Transformando dados da Steam em insights acionáveis!** 
 
 </div>
