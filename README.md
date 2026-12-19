@@ -124,15 +124,38 @@ javac -d bin src/model/*.java src/controller/*.java src/view/*.java
 java -cp bin view.Principal
 ```
 
-### **Dataset**
-O arquivo `data/games.csv` deve seguir o formato do SteamCharts:
+## Dataset
+
+O projeto **não inclui** o arquivo `games.csv` completo (83k+ registros) por questões de tamanho. O repositório traz apenas um arquivo de exemplo (`games.csv.example`) com uma linha para ilustrar o formato esperado.
+
+### Como obter o dataset
+
+1. Baixe o arquivo `games.csv` da fonte oficial:
+   - **TidyTuesday 2021-03-16**: https://github.com/rfordatascience/tidytuesday/tree/master/data/2021/2021-03-16
+   - Link direto: `https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2021/2021-03-16/games.csv`
+
+2. Renomeie/coloque o arquivo baixado em `data/` com o nome **`games.csv`**:
+
 ```
-gamename,year,month,avg,gain,peak,avg_peak_perc
-Counter-Strike: Global Offensive,2017,January,85642.85,1234.56,90000.00,95.16
-Dota 2,2017,January,73421.92,...
+data/
+├── games.csv          ← arquivo baixado (obrigatório)
+├── games.csv.example  ← exemplo do formato (opcional)
+└── output/            ← arquivos gerados pelo programa
 ```
 
-Fonte recomendada: [TidyTuesday 2021-03-16](https://github.com/rfordatascience/tidytuesday/tree/master/data/2021/2021-03-16) (`games.csv`).
+3. O arquivo deve seguir o formato:
+
+```
+gamename,year,month,avg,gain,peak,avg_peak_perc
+Counter-Strike: Global Offensive,2021,February,741013.24,-2196.42,1123485,65.9567%
+```
+
+> **Dica:** se quiser testar rapidamente sem baixar o dataset completo, copie `games.csv.example` para `games.csv`:
+> ```bash
+> cp data/games.csv.example data/games.csv
+> ```
+> O programa funcionará, mas com apenas 1 registro.
+```
 
 ## Exemplo de Uso
 
