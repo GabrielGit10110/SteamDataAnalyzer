@@ -1,179 +1,130 @@
 package controller;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.io.*;
+import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import model.Game;
 
 public class SteamController {
-	private String path;
-	private String name;
-	private String extension;
-	
-	public SteamController() {
-		super();
-		this.path = null;
-		this.name = null;
-		this.extension = null;
-	}
 
-	public SteamController(String path, String name, String extension) {
-		super();
-		this.path = path;
-		this.name = name;
-		this.extension = extension;
-	}
-	
-	public void readGames(String year, String month, double mean) throws IOException {
-		File file = new File(path, name + extension);
-		
-		if (file.exists() && file.isFile()) {
-			FileInputStream fileInput = new FileInputStream(file); // open file
-			InputStreamReader reader = new InputStreamReader(fileInput); // read file
-			BufferedReader buffer = new BufferedReader(reader); // put it inside a buffer
-			
-			System.out.println("=========================================================================");
-			System.out.printf("%-45s %s%n", "NOME_JOGO", "MEDIA_JOGADORES_ATIVOS");
-			System.out.println("=========================================================================");
-			String line = buffer.readLine(); // put all the buffered lines inside a String
-			while (line != null) {
-				if (line != null && !line.contains("gamename")) {
-					String[] game = line.split(",");
-					printLogic(game, year, month, mean);
-				}
-				line = buffer.readLine();
-			}
-			
-			buffer.close();
-			reader.close();
-			fileInput.close();
+    private String path;
+    private String name;
+    private String extension;
 
-		} else {
-			throw new IOException("Invalid file: "+this.name);
-		}
-		
-	}
-	
-	private void printLogic(String[] game, String year, String month, double mean) {
-		double avg = Double.parseDouble(game[3]);
-		if (game[1].equals(year) && game[2].equals(month) && avg >= mean) {
-			System.out.printf("%-50s %s%n", game[0], game[3]);
-		}
-		
-	}
-	
-	public void createCSV(String year, String month, String path, String name, String extension) throws IOException {
-		File dir = new File(path);
-		File file = new File(path, name + extension);
-		
-		if (dir.exists() && dir.isDirectory()) {
-			boolean exists = false;
-			if (file.exists() && file.isFile()) {
-				exists = true;
-			} 			
-			String content = readYearMonth(year, month);
-			FileWriter fileWriter = new FileWriter(file, exists);
-			PrintWriter print = new PrintWriter(fileWriter);
-			print.write(content);
+    public SteamController() {}
 
-			print.flush();
-			print.close();
-			fileWriter.close();
+    public SteamController(String path, String name, String extension) {
+        this.path = path;
+        this.name = name;
+        this.extension = extension;
+    }
 
-		} else {
-			throw new IOException("Invalid directory: "+path);
-		}
-		System.out.println("\n"+"The file was saved in: "+path);
-	}
-	
-	private String readYearMonth(String year, String month) throws IOException {
-		File file = new File(this.path, this.name + this.extension);
-		StringBuffer games = new StringBuffer();
-		
-		if (file.exists() && file.isFile()) {
-			FileInputStream fileInput = new FileInputStream(file); // open file
-			InputStreamReader reader = new InputStreamReader(fileInput); // read file
-			BufferedReader buffer = new BufferedReader(reader); // put it inside a buffer
-			
-			games.append("NOME DO JOGO");
-			games.append(";");
-			games.append("MEDIA DE JOGADORES ATIVOS").append("\n");
-			String line = buffer.readLine(); // put all the buffered lines inside a String
-			while (line != null) {
-				if (line != null && !line.contains("gamename")) {
-					String[] game = line.split(",");
-					
-					if (game[1].equals(year) && game[2].equals(month)) {
-						games.append(game[0]).append(";").append(game[3]);
-						games.append("\n");
-					}
+    /** Lê o CSV inteiro e devolve a lista de jogos. */
+    public List<Game> loadGames() throws IOException {
+        File file = new File(path, name + extension);
+        if (!file.exists() || !file.isFile())
+            throw new IOException("Invalid file: " + name);
 
-				}
-				line = buffer.readLine();
-			}
-			
-			buffer.close();
-			reader.close();
-			fileInput.close();
-		} else {
-			throw new IOException("Invalid file: "+this.name);
-		}
+        List<Game> games = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file)))) {
 
-		return games.toString();
-	
-	}
+            String line = br.readLine(); // cabeçalho
+            while ((line = br.readLine()) != null) {
+                if (line.isBlank()) continue;
+                String[] g = line.split(",");
+                if (g.length < 4) continue;
+                try {
+                    games.add(new Game(g[0], g[1], g[2], Double.parseDouble(g[3])));
+                } catch (NumberFormatException ignored) { }
+            }
+        }
+        return games;
+    }
 
-	public void createFile(String path, String name, String extension) throws IOException {
-		File dir = new File(path);
-		File file = new File(path, name + extension);
-		
-		if (dir.exists() && dir.isDirectory()) {
-			boolean existe = false;
-			if (file.exists()) {
-				existe = true;
-			}
-			String conteudo = "";
-			FileWriter fileWriter = new FileWriter(file, existe);
-			PrintWriter print = new PrintWriter(fileWriter);
-			print.write(conteudo);
+    /** Filtro por ano e mês exatos. */
+    public List<Game> filterByYearMonth(String year, String month) throws IOException {
+        return filter(g -> g.getYear().equals(year) && g.getMonth().equals(month));
+    }
 
-			print.flush();
-			print.close();
-			fileWriter.close();
-			
-		} else {
-			throw new IOException("This directory: "+path+" doesn't exist...");
-		}
-		
-		
-	}
+    /** Filtro por ano e mês com média mínima. */
+    public List<Game> filterByYearMonthAndMean(String year, String month, double mean) throws IOException {
+        return filter(g -> g.getYear().equals(year)
+                       && g.getMonth().equals(month)
+                       && g.getAvgPlayers() >= mean);
+    }
 
-	public void readFile(String path, String name, String extension) throws IOException {
-		File file = new File(path, name + extension);
-		
-		if (file.exists() && file.isFile()) {
-			FileInputStream fileInput = new FileInputStream(file); // open file
-			InputStreamReader reader = new InputStreamReader(fileInput); // read file
-			BufferedReader buffer = new BufferedReader(reader); // put it inside a buffer
-			
-			String line = buffer.readLine(); // put all the buffered lines inside a String
-			while (line != null) {
-				System.out.println(line);
-				line = buffer.readLine();
-				
-			}
-			buffer.close(); // close the buffer
-			reader.close(); // close the file reader
-			fileInput.close(); // close the file
-		} else {
-			throw new IOException("Invalid file...");
-		}
-		
-	
-	}
-	
-	
+    /** Filtro por média mínima (qualquer período). */
+    public List<Game> filterByMean(double mean) throws IOException {
+        return filter(g -> g.getAvgPlayers() >= mean);
+    }
+
+    /** Filtro por ano (todos os meses). */
+    public List<Game> filterByYear(String year) throws IOException {
+        return filter(g -> g.getYear().equals(year));
+    }
+
+    /** Filtro por mês (todos os anos). */
+    public List<Game> filterByMonth(String month) throws IOException {
+        return filter(g -> g.getMonth().equals(month));
+    }
+
+    /** Busca por substring no nome do jogo (case-insensitive). */
+    public List<Game> filterByNameContains(String term) throws IOException {
+        String t = term.toLowerCase();
+        return filter(g -> g.getName().toLowerCase().contains(t));
+    }
+
+    /** Top N jogos por média (descendente). */
+    public List<Game> topNByMean(int n) throws IOException {
+        return loadGames().stream()
+                .sorted(Comparator.comparingDouble(Game::getAvgPlayers).reversed())
+                .limit(n)
+                .collect(Collectors.toList());
+    }
+
+    /** Filtro genérico — permite combinar critérios livremente. */
+    public List<Game> filter(Predicate<Game> predicate) throws IOException {
+        return loadGames().stream().filter(predicate).collect(Collectors.toList());
+    }
+
+    public void printGames(List<Game> games) {
+        System.out.println("=========================================================================");
+        System.out.printf("%-50s %-10s %s%n", "NOME_JOGO", "PERIODO", "MEDIA");
+        System.out.println("=========================================================================");
+        if (games.isEmpty()) {
+            System.out.println("(nenhum resultado)");
+        } else {
+            for (Game g : games) System.out.println(g);
+        }
+        System.out.println("Total: " + games.size() + " jogo(s)");
+        System.out.println("=========================================================================");
+    }
+
+    /**
+     * Salva a lista filtrada em CSV (separador ';').
+     */
+    public void saveGames(List<Game> games, String outPath, String outName, String outExt)
+            throws IOException {
+        File dir = new File(outPath);
+        if (!dir.exists() || !dir.isDirectory())
+            throw new IOException("Invalid directory: " + outPath);
+
+        File file = new File(outPath, outName + outExt);
+        boolean append = file.exists() && file.isFile();
+
+        try (PrintWriter pw = new PrintWriter(new FileWriter(file, append))) {
+            if (!append) {
+                pw.println("NOME DO JOGO;ANO;MES;MEDIA DE JOGADORES ATIVOS");
+            }
+            for (Game g : games) {
+                pw.println(g.getName() + ";" + g.getYear() + ";"
+                         + g.getMonth() + ";" + g.getAvgPlayers());
+            }
+        }
+        System.out.println("\nArquivo salvo em: " + file.getAbsolutePath()
+                         + " (" + games.size() + " registros)");
+    }
 }
