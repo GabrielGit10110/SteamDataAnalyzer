@@ -239,5 +239,3 @@ ctrl.saveGames(result, "data/output/", "relatorio_2017_01", ".csv");
 ## Autor
 
 **Gabriel** - [GabrielGit10110](https://github.com/GabrielGit10110)
-
-```
