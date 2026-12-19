@@ -155,7 +155,7 @@ Counter-Strike: Global Offensive,2021,February,741013.24,-2196.42,1123485,65.956
 > cp data/games.csv.example data/games.csv
 > ```
 > O programa funcionará, mas com apenas 1 registro.
-```
+
 
 ## Exemplo de Uso
 
